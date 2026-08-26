@@ -1,100 +1,93 @@
-# InvoiceFlow — Invoicing SaaS
+# InvoiceFlow — Invoicing SaaS Starter Kit
 
-A production-ready invoicing SaaS you can deploy and start charging for today.
-Freelancers create invoices, track Draft → Sent → Paid, and upgrade to **Pro ($9/mo)**
-via Stripe Checkout when they outgrow the free tier.
+Launch your own subscription invoicing SaaS in a weekend. Full source code,
+production-ready auth, Stripe subscriptions, and a clean dark UI — deploy to
+Vercel free and start charging customers.
 
-## Stack
+**Live demo:** log in with `demo@invoiceflow.dev` / `demopass123`
+(run `npm run db:seed` on your own deployment to create this account)
 
-- **Next.js 16** (App Router, Server Actions) + TypeScript
-- **Tailwind CSS v4** (dark UI)
-- **Prisma 6 + SQLite** locally — swap to Postgres in one line for production
-- **Auth**: email/password (bcrypt + JWT session cookie via `jose`)
-- **Stripe**: Checkout, Customer Portal, webhooks
+## What you get
 
-```
-Free plan: 3 invoices / month          Pro plan ($9/mo): unlimited
-```
+- Complete, working invoicing product — not a tutorial
+- Stripe subscriptions wired end-to-end (Checkout, Customer Portal, webhooks)
+- Free/Pro plan gating you can change in one constant
+- MIT license: use it for unlimited personal or client projects, modify freely, resell your hosted version
 
-## Quick start (2 minutes)
+## Features
 
-```bash
-npm install        # also runs `prisma generate`
-npm run db:push    # creates prisma/dev.db from the schema
-npm run dev        # http://localhost:3000
-```
+| Area | Details |
+| --- | --- |
+| Auth | Email/password signup & login, hashed with bcrypt, JWT session cookies (`jose`) |
+| Invoices | Line-item editor, auto-numbering (`INV-2026-0001`), Draft → Sent → Paid lifecycle |
+| Clients | Per-invoice client name/email, notes, due dates |
+| Dashboard | Outstanding vs. collected totals, monthly usage, recent invoices |
+| Billing | Stripe Checkout upgrade ($9/mo Pro), Customer Portal for cancel/manage, webhook plan sync |
+| Plan limits | Free = 3 invoices/month (configurable), Pro = unlimited |
+| UX | Dark UI, entrance animations, skeleton loading states, mobile card layouts, print/PDF invoices |
+| Data | Prisma ORM — SQLite locally, Postgres in production |
 
-Sign up at `/signup`, create invoices at `/dashboard/invoices/new`.
-Billing buttons work but show a "not configured" notice until you add Stripe keys.
+## Tech stack
 
-## Enabling payments (Stripe)
+Next.js 16 (App Router + Server Actions) · TypeScript · Tailwind CSS v4 ·
+Prisma 6 · PostgreSQL (Neon-ready) · Stripe · jose · bcryptjs
 
-1. Create a [Stripe account](https://dashboard.stripe.com) → get your secret key.
-2. Create a product **InvoiceFlow Pro**, price **$9/month recurring** → copy its Price ID (`price_...`).
-3. Fill `.env`:
-
-```env
-STRIPE_SECRET_KEY="sk_live_..."     # or sk_test_... while testing
-STRIPE_PRICE_ID="price_..."
-NEXT_PUBLIC_APP_URL="https://yourdomain.com"
-AUTH_SECRET="$(openssl rand -base64 32)"   # any long random string
-```
-
-4. Test locally with the Stripe CLI:
+## Quickstart (local)
 
 ```bash
-stripe listen --forward-to localhost:3000/api/stripe/webhook
-# copy the printed whsec_... into STRIPE_WEBHOOK_SECRET
+npm install          # runs prisma generate
+cp .env.example .env # then edit values
+npm run db:push      # creates local SQLite... or point DATABASE_URL at Postgres
+npm run db:seed      # optional demo account
+npm run dev          # http://localhost:3000
 ```
 
-5. In Stripe Dashboard → **Settings → Billing → Customer portal**, click enable
-   (this powers the "Manage billing" button).
+Works with zero Stripe keys — billing buttons show a friendly "not configured"
+notice until you add them.
 
-That's it — upgrades/downgrades/cancellations sync to the user's plan automatically.
+## Going live
 
-## Deploying (Vercel, free to start)
-
-1. Push this folder to GitHub, import into Vercel.
-2. Use a hosted Postgres (Supabase/Neon free tiers) and change the datasource:
-
-```prisma
-datasource db {
-  provider = "postgres"   // was "sqlite"
-  url      = env("DATABASE_URL")
-}
-```
-
-3. Add all `.env` values as Vercel environment variables, run `npx prisma db push`
-   against the production DB once, then deploy.
-4. Add a webhook endpoint in Stripe Dashboard:
-   `https://yourdomain.com/api/stripe/webhook` with events:
+1. **Database:** create a free Postgres at [neon.tech](https://neon.tech) and put the connection string in `DATABASE_URL` (pooled URL) and `DIRECT_URL` (non-pooled URL).
+2. **Schema:** `npx prisma db push`
+3. **Deploy:** push to GitHub → import in [Vercel](https://vercel.com) → add env vars from `.env.example`.
+4. **Payments:** create a $9/mo recurring price in Stripe, set `STRIPE_SECRET_KEY` + `STRIPE_PRICE_ID`, and add a webhook endpoint at `/api/stripe/webhook` with events:
    - `checkout.session.completed`
    - `customer.subscription.updated`
    - `customer.subscription.deleted`
-   Copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
 
-## Getting your first paying customers
+## Make it yours
 
-- Post a launch on X/Reddit (r/freelance, r/smallbusiness), Indie Hackers, Hacker News "Show HN".
-- Offer it to 5 freelancer friends free for a month in exchange for testimonials.
-- The landing page converts on "get paid faster" — send traffic there, not to `/signup`.
+Everything buyers usually want to change lives in obvious places:
 
-## Project layout
+| Change | Where |
+| --- | --- |
+| Brand name / colors | `src/app/layout.tsx`, landing page (`src/app/page.tsx`), Tailwind classes (`emerald` accent throughout) |
+| Price | `PRO_PRICE_USD` in `src/lib/format.ts` + your Stripe price |
+| Free limit | `FREE_MONTHLY_INVOICE_LIMIT` in `src/lib/format.ts` |
+| Currency | `formatMoney()` in `src/lib/format.ts` |
+| Plans/features copy | Landing page pricing cards |
+
+## Project structure
 
 ```
-prisma/schema.prisma            # User / Invoice / InvoiceItem
-src/lib/                        # db, auth (JWT sessions), stripe, formatting
-src/app/actions/                # server actions: auth, invoices, billing
-src/app/dashboard/              # overview, invoice list/new/detail, settings
-src/app/api/stripe/webhook/     # subscription lifecycle sync
+prisma/schema.prisma            User / Invoice / InvoiceItem models
+scripts/seed.js                 Demo account seeder
+src/lib/                        db client, auth helpers, stripe, formatting/constants
+src/app/actions/                Server actions: auth, invoices, billing, profile
+src/app/dashboard/              Overview, invoice list/new/detail, settings
+src/app/api/stripe/webhook/     Subscription lifecycle sync
 ```
 
-## Scripts
+## FAQ
 
-| Command           | What it does                    |
-| ----------------- | ------------------------------- |
-| `npm run dev`     | Dev server                      |
-| `npm run build`   | Production build                |
-| `npm run start`   | Run production build            |
-| `npm run db:push` | Sync schema to database         |
-| `npm run db:studio` | Browse data in Prisma Studio  |
+**Do I need Stripe to run it?** No — it runs fine without keys; billing features activate once configured.
+
+**Can I use a different database?** Any Prisma-supported DB. Change one line in `prisma/schema.prisma`.
+
+**Can my customers pay by card without me writing code?** Yes — that's what the included Checkout + Portal integration does.
+
+**License?** MIT. Build a business on it, use it for client work, keep your revenue.
+
+## Support
+
+Issues and questions: open an issue on this repository.
