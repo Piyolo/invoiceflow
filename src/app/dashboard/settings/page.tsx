@@ -8,6 +8,7 @@ import {
   billingEnabled,
 } from "@/lib/stripe";
 import { FREE_MONTHLY_INVOICE_LIMIT, PRO_PRICE_USD, monthStart } from "@/lib/format";
+import { ProfileForm } from "@/components/profile-form";
 
 export const metadata = { title: "Settings — InvoiceFlow" };
 
@@ -59,25 +60,18 @@ export default async function SettingsPage({
         </p>
       )}
 
-      <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-8">
+      <section className="fade-up mt-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-8">
         <h2 className="font-semibold">Account</h2>
-        <dl className="mt-4 space-y-3 text-sm">
-          <div className="flex justify-between gap-4">
-            <dt className="text-slate-400">Name</dt>
-            <dd className="font-medium">{user.name}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-slate-400">Email</dt>
-            <dd className="font-medium">{user.email}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-slate-400">Business name</dt>
-            <dd className="font-medium">{user.businessName ?? "—"}</dd>
-          </div>
-        </dl>
+        <div className="mt-4">
+          <ProfileForm
+            name={user.name}
+            businessName={user.businessName}
+            email={user.email}
+          />
+        </div>
       </section>
 
-      <section className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-8">
+      <section className="fade-up mt-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-8" style={{ animationDelay: "80ms" }}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h2 className="font-semibold">

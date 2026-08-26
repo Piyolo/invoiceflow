@@ -63,16 +63,17 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        {stats.map((stat) => (
+      <div className="mt-8 grid gap-3 sm:grid-cols-3 sm:gap-4">
+        {stats.map((stat, i) => (
           <div
             key={stat.label}
-            className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6"
+            className="fade-up rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition-colors hover:border-slate-600 sm:p-6"
+            style={{ animationDelay: `${i * 80}ms` }}
           >
             <p className="text-xs font-medium tracking-wide text-slate-400 uppercase">
               {stat.label}
             </p>
-            <p className="mt-2 text-2xl font-bold">{stat.value}</p>
+            <p className="mt-2 text-xl font-bold sm:text-2xl">{stat.value}</p>
           </div>
         ))}
       </div>
@@ -96,7 +97,7 @@ export default async function DashboardPage() {
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-slate-800">
+          <div className="overflow-x-auto rounded-2xl border border-slate-800">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-900 text-xs tracking-wide text-slate-400 uppercase">
                 <tr>

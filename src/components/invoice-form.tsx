@@ -101,52 +101,67 @@ export function InvoiceForm() {
 
         <div className="space-y-3">
           {rows.map((row, index) => (
-            <div key={index} className="flex flex-wrap items-center gap-3">
-              <input
-                name="description"
-                required={index === 0}
-                value={row.description}
-                onChange={(e) => updateRow(index, { description: e.target.value })}
-                className={`${inputClass} min-w-48 flex-1`}
-                placeholder="Description of work"
-              />
-              <input
-                name="quantity"
-                type="number"
-                min="0"
-                step="any"
-                value={row.quantity}
-                onChange={(e) => updateRow(index, { quantity: e.target.value })}
-                className={`${inputClass} w-24`}
-                aria-label="Quantity"
-              />
-              <div className="relative w-32">
-                <span className="absolute top-1/2 left-3 -translate-y-1/2 text-sm text-slate-500">
-                  $
-                </span>
-                <input
-                  name="unitPrice"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={row.unitPrice}
-                  onChange={(e) => updateRow(index, { unitPrice: e.target.value })}
-                  className={`${inputClass} pl-7`}
-                  aria-label="Unit price"
-                  placeholder="0.00"
-                />
-              </div>
+            <div
+              key={index}
+              className="fade-up relative rounded-xl border border-slate-800 bg-slate-900/40 p-4 pr-12"
+            >
               <button
                 type="button"
                 disabled={rows.length === 1}
                 onClick={() =>
                   setRows((prev) => prev.filter((_, i) => i !== index))
                 }
-                className="rounded-lg px-2 py-2 text-slate-500 hover:text-red-400 disabled:opacity-30"
+                className="absolute top-3 right-3 rounded-lg px-2 py-1.5 text-slate-500 transition-colors hover:text-red-400 disabled:opacity-30"
                 aria-label="Remove item"
               >
                 &#10005;
               </button>
+
+              <input
+                name="description"
+                required={index === 0}
+                value={row.description}
+                onChange={(e) => updateRow(index, { description: e.target.value })}
+                className={`${inputClass} w-full`}
+                placeholder="Description of work"
+                aria-label="Description"
+              />
+
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="mb-1 block text-xs text-slate-500">
+                    Quantity
+                  </span>
+                  <input
+                    name="quantity"
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={row.quantity}
+                    onChange={(e) =>
+                      updateRow(index, { quantity: e.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-xs text-slate-500">
+                    Unit price ($)
+                  </span>
+                  <input
+                    name="unitPrice"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={row.unitPrice}
+                    onChange={(e) =>
+                      updateRow(index, { unitPrice: e.target.value })
+                    }
+                    className={inputClass}
+                    placeholder="0.00"
+                  />
+                </label>
+              </div>
             </div>
           ))}
         </div>
@@ -176,17 +191,17 @@ export function InvoiceForm() {
         </p>
       )}
 
-      <div className="flex items-center justify-end gap-3">
+      <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end">
         <Link
           href="/dashboard/invoices"
-          className="rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-semibold hover:border-slate-500"
+          className="rounded-xl border border-slate-700 px-5 py-2.5 text-center text-sm font-semibold transition-colors hover:border-slate-500"
         >
           Cancel
         </Link>
         <button
           type="submit"
           disabled={pending}
-          className="rounded-xl bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+          className="rounded-xl bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-slate-950 transition-all hover:bg-emerald-400 active:scale-[0.98] disabled:opacity-60"
         >
           {pending ? "Creating..." : "Create invoice"}
         </button>
